@@ -1,0 +1,119 @@
+import React, { useState } from "react";
+import "./EventCalendar.css"; // Ensure this CSS file is in the same directory
+
+const EventCalendar = () => {
+  // Predefined events (sample data)
+  const events = [
+    { date: "2025-10-10", title: "Hackathon", description: "Coding marathon event." },
+    { date: "2025-10-14", title: "Seminar", description: "Web development trends 2025." },
+    { date: "2025-10-20", title: "Workshop", description: "Hands-on React workshop." },
+  ];
+
+  // State for current displayed month and year
+  const [displayYear, setDisplayYear] = useState(new Date().getFullYear());
+  const [displayMonth, setDisplayMonth] = useState(new Date().getMonth()); // 0-indexed
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  // Days in the current displayed month
+  const daysInMonth = new Date(displayYear, displayMonth + 1, 0).getDate();
+  const firstDayOfMonth = new Date(displayYear, displayMonth, 1).getDay(); // 0 = Sunday
+
+  // Handle date click
+  const handleDateClick = (day) => {
+    const dateStr = `${displayYear}-${String(displayMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    setSelectedDate(dateStr);
+  };
+
+  // Filter events for selected date
+  const selectedEvents = events.filter((event) => event.date === selectedDate);
+
+  // Handle month navigation
+  const handlePrevMonth = () => {
+    if (displayMonth === 0) {
+      setDisplayMonth(11); // December
+      setDisplayYear(displayYear - 1);
+    } else {
+      setDisplayMonth(displayMonth - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (displayMonth === 11) {
+      setDisplayMonth(0); // January
+      setDisplayYear(displayYear + 1);
+    } else {
+      setDisplayMonth(displayMonth + 1);
+    }
+  };
+
+  // Weekday headers
+  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  return (
+    <div className="calendar-container">
+      <h2 className="calendar-title">
+        <button onClick={handlePrevMonth}>&lt; Prev</button>
+        {new Date(displayYear, displayMonth).toLocaleString("default", { month: "long" })} {displayYear}
+        <button onClick={handleNextMonth}>Next &gt;</button>
+      </h2>
+
+      {/* Calendar Grid */}
+      <div className="calendar-grid">
+        {/* Weekday Headers */}
+        <div className="calendar-header">
+          {weekdays.map((day) => (
+            <div key={day} className="calendar-day-header">
+              {day}
+            </div>
+          ))}
+        </div>
+
+        {/* Days Grid */}
+        <div className="calendar-days">
+          {[...Array(firstDayOfMonth).keys()].map((index) => (
+            <div key={`empty-${index}`} className="calendar-day empty"></div>
+          ))}
+          {[...Array(daysInMonth)].map((_, i) => {
+            const day = i + 1;
+            const dateStr = `${displayYear}-${String(displayMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+            const isToday = new Date().toDateString() === new Date(displayYear, displayMonth, day).toDateString();
+            const isSelected = selectedDate === dateStr;
+
+            return (
+              <button
+                key={day}
+                className={`calendar-day ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}`}
+                onClick={() => handleDateClick(day)}
+              >
+                {day}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Event Section */}
+      <div className="event-section">
+        {selectedDate ? (
+          selectedEvents.length > 0 ? (
+            <div>
+              <h3>Events on {selectedDate}</h3>
+              {selectedEvents.map((event, idx) => (
+                <div key={idx} className="event-card">
+                  <strong>{event.title}</strong>
+                  <p>{event.description}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="no-events">No events on {selectedDate}</p>
+          )
+        ) : (
+          <p className="no-events">Select a date to view events</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default EventCalendar;
